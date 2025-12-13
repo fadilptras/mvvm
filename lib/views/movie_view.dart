@@ -2,16 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_mvvm/routes/app_routes.dart';
 import 'package:get/get.dart';
 import 'package:flutter_mvvm/view_models/movie_controller.dart';
+import 'package:flutter_mvvm/view_models/theme_controller.dart';
 
 class MovieView extends GetView<MovieController> {
   final TextEditingController searchController = TextEditingController();
+
+  final ThemeController themeController = Get.find();
 
   MovieView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Movie Database")),
+      appBar: AppBar(
+        title: Text("Movie Database"),
+        actions: [
+          Obx(() => IconButton(
+            icon: AnimatedSwitcher(
+              duration: Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) => RotationTransition(turns: animation, child: child),
+              child: Icon(
+                themeController.isDarkMode.value ? Icons.dark_mode : Icons.light_mode,
+                key: ValueKey(themeController.isDarkMode.value),
+              ),
+            ),
+            onPressed: themeController.toggleTheme,
+          )),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -30,6 +48,8 @@ class MovieView extends GetView<MovieController> {
                 ),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                filled: true,
+                fillColor: Theme.of(context).cardColor,
               ),
               onSubmitted: (val) => controller.searchMovies(val),
             ),
@@ -59,67 +79,58 @@ class MovieView extends GetView<MovieController> {
                   itemBuilder: (context, index) {
                     final movie = controller.movieList[index];
                     
-                    return GestureDetector(
-                      onTap: () {
-                        // Navigasi ke Detail
-                        Get.toNamed(Routes.detail, arguments: movie.imdbID);
+                    // ANIMASI 1: TweenAnimationBuilder (Item muncul perlahan)
+                    return TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: Duration(milliseconds: 400 + (index * 50)), // Staggered effect (muncul bergantian)
+                      curve: Curves.easeOut,
+                      builder: (context, value, child) {
+                        return Transform.translate(
+                          offset: Offset(0, 50 * (1 - value)), // Efek slide up
+                          child: Opacity(
+                            opacity: value, // Efek fade in
+                            child: child,
+                          ),
+                        );
                       },
-                      child: Card(
-                        elevation: 4,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // 1. Bagian Gambar (Expanded agar mengisi sisa ruang atas)
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                                child: Image.network(
-                                  movie.poster,
-                                  fit: BoxFit.cover, // Gambar full memenuhi area
-                                  errorBuilder: (ctx, error, stack) => Container(
-                                    color: Colors.grey[300],
-                                    child: Center(
-                                      child: Icon(Icons.broken_image, color: Colors.grey),
+                      child: GestureDetector(
+                        onTap: () => Get.toNamed(Routes.detail, arguments: movie.imdbID),
+                        child: Card(
+                          elevation: 4,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                                  // ANIMASI 2: HERO (Gambar akan 'terbang' ke halaman detail)
+                                  child: Hero(
+                                    tag: movie.imdbID, // Tag harus unik per item
+                                    child: Image.network(
+                                      movie.poster,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Icon(Icons.broken_image),
                                     ),
                                   ),
-                                  loadingBuilder: (ctx, child, progress) {
-                                    if (progress == null) return child;
-                                    return Center(child: CircularProgressIndicator());
-                                  },
                                 ),
                               ),
-                            ),
-                            
-                            // 2. Bagian Teks (Judul & Tahun)
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    movie.title,
-                                    maxLines: 2, // Maksimal 2 baris
-                                    overflow: TextOverflow.ellipsis, // ... jika kepanjangan
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(movie.title, 
+                                      maxLines: 1, 
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.titleSmall, // Pakai style tema
                                     ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    movie.year,
-                                    style: TextStyle(
-                                      color: Colors.grey[600],
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
+                                    Text(movie.year, style: Theme.of(context).textTheme.bodySmall),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );
