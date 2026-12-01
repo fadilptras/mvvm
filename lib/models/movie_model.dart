@@ -1,5 +1,8 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+// ── [L3 · MODEL] ─────────────────────────────────────────────────
+// Model = "cetakan" data. Bentuknya mengikuti yang kita butuhkan,
+// bukan mentah-mentah JSON. Inilah yang dipakai ViewModel & View.
 class Movie {
   final String title;
   final String year;
@@ -17,6 +20,7 @@ class Movie {
     return Movie(
       title: json['Title'] ?? 'No Title',
       year: json['Year'] ?? 'N/A',
+      // Kalau poster tidak ada ("N/A"), pakai gambar placeholder dari .env.
       poster: (json['Poster'] != null && json['Poster'] != 'N/A')
         ? json['Poster']
         : dotenv.env['DUMMY_POSTER_URL'],

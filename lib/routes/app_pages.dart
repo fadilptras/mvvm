@@ -8,6 +8,10 @@ import 'package:flutter_mvvm/views/movie_view.dart';
 import 'package:get/get.dart';
 import 'package:flutter_mvvm/domain/usecases/movie_recommendations_usecase.dart';
 
+// ── [L4 · APP PAGES / DI] ────────────────────────────────────────
+// Daftar halaman + "siapa saja yang perlu disiapkan" saat halaman dibuka.
+// Get.lazyPut = buat object hanya saat pertama kali dibutuhkan (hemat).
+// Urutannya penting: Service dulu, lalu Repository, lalu Controller.
 class AppPages {
   static final pages = [
     GetPage(
@@ -21,6 +25,7 @@ class AppPages {
         Get.lazyPut(() => MovieController(repository: Get.find<MovieRepository>()));
       }),
     ),
+    // Halaman detail memakai Usecase (logic bisnis), bukan Repository langsung.
     GetPage(
       name: Routes.detail,
       page: () => MovieDetailView(),

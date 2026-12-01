@@ -4,6 +4,9 @@ import 'package:get/get.dart';
 import 'package:flutter_mvvm/view_models/movie_controller.dart';
 import 'package:flutter_mvvm/view_models/theme_controller.dart';
 
+// ── [L4 · VIEW] ──────────────────────────────────────────────────
+// Tampilan halaman pencarian. GetView<MovieController> = `controller`
+// otomatis tersedia (didaftarkan lewat binding di app_pages.dart).
 class MovieView extends GetView<MovieController> {
   final TextEditingController searchController = TextEditingController();
 
@@ -57,7 +60,9 @@ class MovieView extends GetView<MovieController> {
 
             // Bagian Result (Grid View)
             Expanded(
+              // Obx = bagian yang otomatis di-update saat state berubah.
               child: Obx(() {
+                // Urutan cek kondisi: loading -> error -> kosong -> data.
                 if (controller.isLoading.value) {
                   return Center(child: CircularProgressIndicator());
                 }
@@ -110,7 +115,16 @@ class MovieView extends GetView<MovieController> {
                                     child: Image.network(
                                       movie.poster,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => Icon(Icons.broken_image),
+                                      errorBuilder: (_, _, _) => Container(
+                                        color: Colors.grey[300],
+                                        child: Center(
+                                          child: Icon(Icons.broken_image, color: Colors.grey),
+                                        ),
+                                      ),
+                                      loadingBuilder: (ctx, child, progress) {
+                                        if (progress == null) return child;
+                                        return Center(child: CircularProgressIndicator());
+                                      },
                                     ),
                                   ),
                                 ),
@@ -121,7 +135,7 @@ class MovieView extends GetView<MovieController> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(movie.title, 
-                                      maxLines: 1, 
+                                      maxLines: 2, 
                                       overflow: TextOverflow.ellipsis,
                                       style: Theme.of(context).textTheme.titleSmall, // Pakai style tema
                                     ),

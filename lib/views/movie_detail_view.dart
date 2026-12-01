@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 import 'package:flutter_mvvm/view_models/movie_detail_controller.dart';
 import 'package:flutter_mvvm/routes/app_routes.dart';
 
+// ── [L5 · VIEW DETAIL] ───────────────────────────────────────────
+// Tampilan halaman detail. GetView artinya `controller` (MovieDetailController)
+// otomatis tersedia tanpa Get.put manual. Semua data diambil dari controller.
 class MovieDetailView extends GetView<MovieDetailController> {
   MovieDetailView({super.key});
 
@@ -18,15 +21,20 @@ class MovieDetailView extends GetView<MovieDetailController> {
         elevation: 0,
         iconTheme: IconThemeData(color: Colors.white, shadows: [Shadow(color: Colors.black, blurRadius: 10)]),
       ),
+      // Obx = "dengarkan" perubahan state di controller, lalu update UI.
       body: Obx(() {
+        // Kondisi 1: masih loading -> spinner.
         if (controller.isLoading.value) {
           return Center(child: CircularProgressIndicator());
         }
-        
+
+        // Kondisi 2: ada error -> tampilkan pesan.
         if (controller.errorMessage.isNotEmpty) {
           return Center(child: Text(controller.errorMessage.value));
         }
 
+        // Kondisi 3: data siap -> ambil "paket" dari domain layer.
+        // Aman pakai `!` karena loading sudah selesai di titik ini.
         final detail = controller.data.value!.movieDetail;
         final recommendations = controller.data.value!.movieRecommendations;
 
@@ -38,7 +46,7 @@ class MovieDetailView extends GetView<MovieDetailController> {
               // HEADER GAMBAR (HERO DESTINATION)
               Stack(
                 children: [
-                  Container(
+                  SizedBox(
                     height: 400,
                     width: double.infinity,
                     // Menangkap Hero dari halaman sebelumnya
@@ -47,7 +55,11 @@ class MovieDetailView extends GetView<MovieDetailController> {
                       child: Image.network(
                         detail.poster,
                         fit: BoxFit.cover,
-                        errorBuilder: (_,__,___) => Container(color: Colors.grey),
+                        errorBuilder: (_, _, _) => Container(color: Colors.grey),
+                        loadingBuilder: (ctx, child, progress) {
+                          if (progress == null) return child;
+                          return Center(child: CircularProgressIndicator());
+                        },
                       ),
                     ),
                   ),
@@ -128,7 +140,9 @@ class MovieDetailView extends GetView<MovieDetailController> {
 
               Divider(thickness: 2),
 
-              // --- BAGIAN 2: REKOMENDASI (Hasil Logic Domain Layer) ---
+              // ── [L7 · REKOMENDASI] ─────────────────────────────────
+              // Data ini bukan dari controller langsung, tapi hasil Usecase
+              // (film serupa berdasarkan genre) yang dikemas di MovieDetailResult.
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text("Film Serupa (${detail.genre.split(',')[0]})", 
@@ -157,7 +171,20 @@ class MovieDetailView extends GetView<MovieDetailController> {
                             Expanded(
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
-                                child: Image.network(movie.poster, fit: BoxFit.cover),
+                                child: Image.network(
+                                  movie.poster,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Container(
+                                    color: Colors.grey[300],
+                                    child: Center(
+                                      child: Icon(Icons.broken_image, color: Colors.grey),
+                                    ),
+                                  ),
+                                  loadingBuilder: (ctx, child, progress) {
+                                    if (progress == null) return child;
+                                    return Center(child: CircularProgressIndicator());
+                                  },
+                                ),
                               ),
                             ),
                             SizedBox(height: 5),

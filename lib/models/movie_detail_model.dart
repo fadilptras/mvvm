@@ -1,5 +1,7 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+// ── [L3 · MODEL] ─────────────────────────────────────────────────
+// Sama seperti Movie, tapi untuk data detail satu film (plot, sutradara, dll).
 class MovieDetail {
   final String title;
   final String year;

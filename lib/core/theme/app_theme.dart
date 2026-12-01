@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+// ── [L6 · THEME] ─────────────────────────────────────────────────
+// Definisi "skin" aplikasi sekali di sini: warna, AppBar, teks, dll.
+// Dipasang di main.dart sebagai `theme` (terang) dan `darkTheme` (gelap).
 class AppTheme {
   static final light = ThemeData(
     brightness: Brightness.light,
