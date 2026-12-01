@@ -37,7 +37,7 @@ class MovieDetailView extends GetView<MovieDetailController> {
               // HEADER GAMBAR (HERO DESTINATION)
               Stack(
                 children: [
-                  Container(
+                  SizedBox(
                     height: 400,
                     width: double.infinity,
                     // Menangkap Hero dari halaman sebelumnya
