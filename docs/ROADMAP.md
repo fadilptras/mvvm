@@ -8,6 +8,11 @@ pernah menulis sesuatu yang belum bisa dipakai.
 
 > Semua penanda di kode berbentuk `// ── [L4 · VIEW] ──...`. Cari dengan kata
 > `── [L` di editor (Ctrl+F), hasilnya akan sejajar dengan tabel di bawah.
+>
+> **Catatan branch:** branch `main` adalah versi **beranotasi lengkap** (semua
+> penanda `[Lx]` ada di sini). Branch `step-1`…`step-7` adalah **checkpoint kode**
+> untuk mengajar (masing-masing juga berisi folder `docs/`). Kalau ingin melihat
+> kode dan penanda sekaligus, buka branch `main`.
 
 ---
 
